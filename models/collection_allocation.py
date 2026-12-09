@@ -431,7 +431,7 @@ class CollectionAllocation(models.Model):
         return {
             "allocation_id": self.id,
             "partner_id": self.partner_id.id,
-            "partner_name": self.partner_id.display_name or "",
+            "partner_name": self.partner_id._collection_display_name(),
             "partner_vat": self.partner_id.vat or "",
             "closed": self.proposal_closed,
             "note": self.proposal_note or "",
