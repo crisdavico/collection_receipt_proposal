@@ -200,7 +200,7 @@ class CollectionSheet(models.Model):
                 _(
                     "A retention certificate can only move between the circuits "
                     "of its own customer, %(customer)s.",
-                    customer=voucher.partner_id.display_name or "",
+                    customer=voucher.partner_id._collection_display_name(),
                 )
             )
 
@@ -456,7 +456,7 @@ class CollectionSheet(models.Model):
                 continue
             budget = allocation._proposal_budget(kind) + delta
             preview = allocation._proposal_preview(kind, budget=max(budget, 0.0))
-            preview["partner_name"] = allocation.partner_id.display_name or ""
+            preview["partner_name"] = allocation.partner_id._collection_display_name()
             previews.append(preview)
         return previews
 
@@ -509,7 +509,7 @@ class CollectionSheet(models.Model):
         allocation = sheet._proposal_allocation(allocation_id)
         kind = sheet._proposal_kind(document_kind)
         preview = allocation._proposal_preview(kind)
-        preview["partner_name"] = allocation.partner_id.display_name or ""
+        preview["partner_name"] = allocation.partner_id._collection_display_name()
         return preview
 
     @api.model
@@ -862,7 +862,7 @@ class CollectionSheet(models.Model):
             if not movable:
                 continue
             if allocation.proposal_closed:
-                closed.append(allocation.partner_id.display_name or "")
+                closed.append(allocation.partner_id._collection_display_name())
                 continue
             customers.add(allocation.id)
             values |= movable

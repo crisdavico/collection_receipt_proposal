@@ -106,7 +106,7 @@ class CollectionVoucher(models.Model):
             "amount": self.amount or 0.0,
             "free_amount": self.proposal_free_amount,
             "partner_id": self.partner_id.id,
-            "partner_name": self.partner_id.display_name or "",
+            "partner_name": self.partner_id._collection_display_name(),
         }
 
     @api.private

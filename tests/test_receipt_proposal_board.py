@@ -82,6 +82,32 @@ class TestReceiptProposalBoard(ReceiptProposalCommon, TransactionCase):
         )
         self.assertEqual(len(board["columns"]), 2)
 
+    def test_board_names_lead_with_the_customer_reference(self):
+        """Columns and pool MUST name a customer as "[ref] Name"."""
+        partner = self.scenario["allocation_a"].partner_id
+        partner.ref = "K-0001"
+        expected = f"[K-0001] {partner.name}"
+        board = self.Sheet.get_proposal_board(self.sheet.id)
+        column = next(
+            item
+            for item in board["columns"]
+            if item["allocation_id"] == self.scenario["allocation_a"].id
+        )
+        self.assertEqual(column["partner_name"], expected)
+        pool_names = {
+            item["partner_name"]
+            for item in board["pool"]
+            if item["partner_id"] == partner.id
+        }
+        self.assertEqual(pool_names, {expected})
+        other = next(
+            item
+            for item in board["columns"]
+            if item["allocation_id"] != self.scenario["allocation_a"].id
+        )
+        other_partner = self.env["res.partner"].browse(other["partner_id"])
+        self.assertEqual(other["partner_name"], other_partner.name)
+
     def test_column_payload_shape(self):
         """RED/GREEN: each column carries figures, cards and documents."""
         receipt = self._create_receipt(self.scenario["allocation_a"], "invoice")
