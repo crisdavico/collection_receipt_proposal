@@ -6,14 +6,32 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-19 12:53+0000\n"
-"PO-Revision-Date: 2026-10-19 12:53+0000\n"
+"POT-Creation-Date: 2026-12-11 21:48+0000\n"
+"PO-Revision-Date: 2026-12-11 21:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/wizard/collection_sheet_close_confirm.py:0
+msgid "%(customer)s: paid %(paid)s, assigned %(assigned)s, %(gap)s"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
+msgid "%s asignado de menos"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
+msgid "%s asignado de más"
+msgstr ""
 
 #. module: collection_receipt_proposal
 #. odoo-javascript
@@ -107,6 +125,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Arrastrá un valor sobre el circuito FAC o PRE del cliente."
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
+msgid "Asignado"
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -349,6 +373,11 @@ msgid "Currency"
 msgstr ""
 
 #. module: collection_receipt_proposal
+#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_sheet_close_confirm__paid_gap_count
+msgid "Customers Off What They Paid"
+msgstr ""
+
+#. module: collection_receipt_proposal
 #: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_sheet_close_confirm__open_customer_count
 msgid "Customers Still Open"
 msgstr ""
@@ -442,6 +471,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_helpers.esm.js:0
 msgid "El importe supera el máximo disponible."
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
+msgid ""
+"El vendedor cobró %(paid)s a este cliente; el tablero le asigna "
+"%(assigned)s."
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -606,6 +643,14 @@ msgstr ""
 #. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
+msgid ""
+"No coincide con lo que pagó el cliente (no impide\n"
+"                            cerrar):"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "No se pudo abrir el tablero"
 msgstr ""
 
@@ -658,6 +703,17 @@ msgstr ""
 #. module: collection_receipt_proposal
 #: model:ir.model.fields.selection,name:collection_receipt_proposal.selection__collection_allocation__proposal_status__deuda
 msgid "Outstanding debt"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
+msgid "Pagó (vendedor)"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_sheet_close_confirm__paid_gap_lines
+msgid "Paid Differences"
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -897,6 +953,28 @@ msgid "Se requiere una planilla de cobranza válida para el tablero."
 msgstr ""
 
 #. module: collection_receipt_proposal
+#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_allocation__proposal_seller_invoice
+msgid "Seller Amount to Invoices"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_allocation__proposal_seller_quotation
+msgid "Seller Amount to Quotations"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_allocation__proposal_seller_split
+msgid "Seller Split Recorded"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#: model:ir.model.fields,help:collection_receipt_proposal.field_collection_allocation__proposal_seller_split
+msgid ""
+"Set when Confirm recorded how the seller split this customer's money between"
+" invoices and quotations."
+msgstr ""
+
+#. module: collection_receipt_proposal
 #: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_sheet_close_confirm__sheet_id
 msgid "Sheet"
 msgstr ""
@@ -942,6 +1020,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Sin valores — soltá uno acá"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#: model_terms:ir.ui.view,arch_db:collection_receipt_proposal.view_collection_sheet_close_confirm_form
+msgid ""
+"Some customers are assigned more or less money than the seller\n"
+"                    collected from them. Closing keeps the assignment as it is."
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -1001,6 +1086,12 @@ msgstr ""
 msgid ""
 "The receipt proposal board is only available on collection sheets in "
 "proposal."
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
+msgid "The seller's split is recorded only when the sheet is confirmed."
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -1126,6 +1217,12 @@ msgstr ""
 #. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
+msgid "Vend."
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Ver detalle de este circuito"
 msgstr ""
 
@@ -1174,6 +1271,12 @@ msgstr ""
 #. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
+msgid "documento"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
 msgid "documentos"
 msgstr ""
 
@@ -1202,6 +1305,12 @@ msgid "más de lo cobrado en este circuito."
 msgstr ""
 
 #. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/wizard/collection_sheet_close_confirm.py:0
+msgid "over by %s"
+msgstr ""
+
+#. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "partes"
@@ -1223,6 +1332,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "repartido en"
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/wizard/collection_sheet_close_confirm.py:0
+msgid "under by %s"
 msgstr ""
 
 #. module: collection_receipt_proposal
