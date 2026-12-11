@@ -374,10 +374,16 @@ class CollectionSheet(models.Model):
 
     @api.private
     def _proposal_close_pending(self):
-        """What the board still has open: pool money and unclosed customers."""
+        """What the board still has open: pool money, unclosed customers, and
+        customers assigned more or less than the seller collected from them."""
         self.ensure_one()
         currency = self._proposal_currency()
         pool = self._proposal_pool_vouchers(currency)
+        paid_gaps = []
+        for allocation in self.allocation_ids:
+            figures = allocation._proposal_paid_figures()
+            if figures["tone"]:
+                paid_gaps.append((allocation, figures))
         return {
             "currency": currency,
             "pool_vouchers": pool,
@@ -387,15 +393,17 @@ class CollectionSheet(models.Model):
             "open_allocations": self.allocation_ids.filtered(
                 lambda allocation: not allocation.proposal_closed
             ),
+            "paid_gaps": paid_gaps,
         }
 
     def action_close(self):
         """Close; from the form button, confirm first while the board is open.
 
         The sheet form's Close button sets `CLOSE_CONFIRM_KEY`. With money
-        still in the unassigned pool or customers not closed on the board, it
-        gets the confirmation dialog instead, after the same role check and
-        the same hard gate Close runs, so the dialog never offers a close that
+        still in the unassigned pool, customers not closed on the board, or a
+        customer assigned more or less than they paid, it gets the
+        confirmation dialog instead, after the same role check and the same
+        hard gate Close runs, so the dialog never offers a close that
         would fail. Without the key -- raw state writes, scripts, other
         modules -- Close is exactly `collection`'s.
         """
@@ -407,7 +415,11 @@ class CollectionSheet(models.Model):
             self._check_collection_user()
             self._raise_if_allocations_over_applied()
             pending = self._proposal_close_pending()
-            if pending["pool_vouchers"] or pending["open_allocations"]:
+            if (
+                pending["pool_vouchers"]
+                or pending["open_allocations"]
+                or pending["paid_gaps"]
+            ):
                 wizard = self.env["collection.sheet.close.confirm"].create(
                     {"sheet_id": self.id}
                 )
@@ -421,6 +433,12 @@ class CollectionSheet(models.Model):
                     "target": "new",
                 }
         return super().action_close()
+
+    def action_confirm(self):
+        """Confirm also records each customer's split as the seller left it."""
+        result = super().action_confirm()
+        self.allocation_ids._proposal_take_seller_split()
+        return result
 
     def action_reset_to_open(self):
         """Reset to Open also reopens every customer closed on the board."""

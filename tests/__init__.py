@@ -17,3 +17,4 @@ from . import test_receipt_proposal_retention
 from . import test_receipt_proposal_close_confirm
 from . import test_receipt_proposal_reset
 from . import test_receipt_proposal_labels
+from . import test_receipt_proposal_paid
