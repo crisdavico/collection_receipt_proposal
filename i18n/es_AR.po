@@ -778,6 +778,11 @@ msgid "Proposal Pending Quotation"
 msgstr "Propuesta: pendiente en presupuestos"
 
 #. module: collection_receipt_proposal
+#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_voucher__proposal_value_ids
+msgid "Proposal Receipt Values"
+msgstr "Propuesta: valores del recibo"
+
+#. module: collection_receipt_proposal
 #: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_allocation__proposal_status
 msgid "Proposal Status"
 msgstr "Propuesta: estado"
@@ -827,11 +832,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:collection_receipt_proposal.view_collection_sheet_form_receipt_proposal
 msgid "Receipt Proposal"
 msgstr "Propuesta de recibos"
-
-#. module: collection_receipt_proposal
-#: model:ir.model.fields,field_description:collection_receipt_proposal.field_collection_voucher__proposal_value_ids
-msgid "Receipt Values"
-msgstr "Valores del recibo"
 
 #. module: collection_receipt_proposal
 #: model:ir.model.fields.selection,name:collection_receipt_proposal.selection__collection_allocation__proposal_status__conciliado

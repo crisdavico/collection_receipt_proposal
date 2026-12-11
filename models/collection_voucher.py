@@ -19,7 +19,7 @@ class CollectionVoucher(models.Model):
     proposal_value_ids = fields.One2many(
         comodel_name="collection.receipt.value",
         inverse_name="voucher_id",
-        string="Receipt Values",
+        string="Proposal Receipt Values",
         readonly=True,
     )
     proposal_assigned_amount = fields.Monetary(
