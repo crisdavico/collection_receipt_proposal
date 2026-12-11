@@ -699,6 +699,44 @@
       margin-left: 8px;
     }
   }
+  /* What the customer paid, per the seller: always in sight, label beside
+     number like the circuit figures. The gap pill is the warning, and it is
+     the only part that takes a tone -- over and under alike, since neither
+     blocks anything. */
+  .rp-cust-paid {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    flex: none;
+    white-space: nowrap;
+    line-height: 1.2;
+
+    em {
+      font-style: normal;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+    }
+
+    b {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .rp-cust-gap {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--warn-ink);
+      background: var(--warn-soft);
+    }
+  }
 
   .rp-cust-body {
     display: grid;
