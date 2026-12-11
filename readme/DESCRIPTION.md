@@ -62,6 +62,15 @@ board. When the board still holds money in the pool or customers that are not cl
 the sheet's Close button asks a Collections User to confirm, listing the pending pool
 money, its voucher count and the open customers; it warns and never blocks.
 
+Because money can move between the customers of one sheet, every customer card keeps in
+sight what that customer paid according to the seller (`Pagó (vendedor)`: the amounts
+the seller declared on the customer's own vouchers) and flags, as a warning only, when
+the board assigns that customer more or less than that. Each circuit also shows the
+seller's own split between invoices and quotations (`Vend.`), recorded when the sheet is
+confirmed so that the board's moves never change it; a sheet confirmed before that
+record existed shows `—`. Closing a customer states the gap without asking a note for
+it, and the sheet's Close confirmation lists every customer with a gap.
+
 The proposal can leave Odoo as a spreadsheet: the header button **Exportar
 Asignaciones** (visible on a sheet in `proposal` and on the `closed` sheet afterwards)
 downloads a two-sheet workbook built in the same visual language as the Planilla de

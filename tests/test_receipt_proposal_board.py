@@ -130,11 +130,15 @@ class TestReceiptProposalBoard(ReceiptProposalCommon, TransactionCase):
                 "closed_by",
                 "closed_date",
                 "status",
+                "paid",
+                "seller_split",
                 "circuits",
                 "cards",
                 "documents",
             },
         )
+        self.assertEqual(set(column["paid"]), {"amount", "assigned", "gap", "tone"})
+        self.assertEqual(set(column["seller_split"]), {"invoice", "quotation"})
         self.assertEqual(set(column["circuits"]), {"invoice", "quotation"})
         self.assertEqual(
             set(column["circuits"]["invoice"]),

@@ -324,6 +324,38 @@ export class ReceiptProposalAction extends Component {
     return formatBare(value, this.currency);
   }
 
+  // ----------------------------------------------------------------
+  // What the customer paid, per the seller (warn only, never blocks)
+  // ----------------------------------------------------------------
+
+  /* The seller's split for one circuit, from the Confirm snapshot. `—` when
+     the sheet was confirmed before the snapshot existed: unknown, not zero. */
+  sellerSplitLabel(column, kind) {
+    const amount = column.seller_split[kind];
+    return amount === null ? "—" : this.fmt(amount);
+  }
+
+  paidGapAmount(column) {
+    return Math.abs(column.paid.gap);
+  }
+
+  paidGapLabel(column) {
+    const amount = this.fmt(this.paidGapAmount(column));
+    return column.paid.tone === "over"
+      ? _t("%s asignado de más", amount)
+      : _t("%s asignado de menos", amount);
+  }
+
+  paidTitle(column) {
+    return _t(
+      "El vendedor cobró %(paid)s a este cliente; el tablero le asigna %(assigned)s.",
+      {
+        paid: this.fmt(column.paid.amount),
+        assigned: this.fmt(column.paid.assigned),
+      }
+    );
+  }
+
   circuitTag(documentKind) {
     const circuit = circuitOf(documentKind);
     return circuit ? circuit.tag : "S/C";

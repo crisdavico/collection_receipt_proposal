@@ -726,7 +726,7 @@ class TestReceiptProposalUi(TransactionCase):
         head = circuit.xpath('.//div[@class="rp-circ-head"]')[0]
         nums = head.xpath('.//div[@class="rp-circ-nums"]/span')
         self.assertEqual(
-            [span.xpath("./em")[0].text for span in nums], ["Cob.", "Deuda"]
+            [span.xpath("./em")[0].text for span in nums], ["Vend.", "Cob.", "Deuda"]
         )
         self.assertEqual(len(head.xpath('.//span[@class="rp-circ-count"]')), 1)
         # One pill, carrying the noun the separate label used to repeat, and
@@ -751,6 +751,57 @@ class TestReceiptProposalUi(TransactionCase):
         self.assertNotIn(".rp-circ-lab", scss)
         title = scss.split("\n  .rp-cust-title {", 1)[1].split("\n  }\n", 1)[0]
         self.assertNotIn("display: block", title)
+
+    def test_the_customer_header_shows_what_the_customer_paid(self):
+        """RED/GREEN: paid per the seller, always; the gap only when there is one.
+
+        The board lets money move between the customers of one sheet. The
+        header keeps what the seller collected from this customer in sight,
+        and the circuit's `Vend.` figure is the seller's own split, read from
+        the Confirm snapshot (`—` when there is none). Both are warnings: the
+        close dialog states the gap but never asks a note for it.
+        """
+        root = etree.fromstring(self._asset("receipt_proposal_action.xml").encode())
+        card = root.xpath('//t[@t-name="collection_receipt_proposal.CustomerCard"]')[0]
+        head = card.xpath('.//div[@class="rp-cust-head"]')[0]
+        paid = head.xpath('./div[starts-with(@t-attf-class, "rp-cust-paid")]')
+        self.assertEqual(len(paid), 1)
+        self.assertIn("column.paid.tone", paid[0].get("t-attf-class"))
+        self.assertEqual(paid[0].xpath("./em")[0].text, "Pagó (vendedor)")
+        self.assertEqual(
+            paid[0].xpath("./b")[0].get("t-out"), "fmt(column.paid.amount)"
+        )
+        gap = paid[0].xpath('./span[@class="rp-cust-gap"]')
+        self.assertEqual(len(gap), 1)
+        self.assertEqual(gap[0].get("t-if"), "column.paid.tone")
+
+        circuit = root.xpath('//t[@t-name="collection_receipt_proposal.CircuitCard"]')[
+            0
+        ]
+        seller = circuit.xpath('.//div[@class="rp-circ-nums"]/span')[0]
+        self.assertEqual(
+            seller.xpath("./b")[0].get("t-out"), "sellerSplitLabel(column, kind)"
+        )
+
+        close = root.xpath('//t[@t-name="collection_receipt_proposal.CloseModal"]')[0]
+        notes = close.xpath('.//div[@t-if="state.modal.column.paid.tone"]')
+        self.assertEqual(len(notes), 1)
+
+        source = self._asset("receipt_proposal_action.esm.js")
+        self.assertIn(
+            "return this.closeDifferences.length > 0 && "
+            "this.state.modal.note.trim().length < 4;",
+            source,
+        )
+        self.assertIn("sellerSplitLabel(column, kind) {", source)
+        self.assertIn("paidGapLabel(column) {", source)
+
+        helpers = self._asset("receipt_proposal_helpers.esm.js")
+        self.assertIn("paid: sanitizePaid(column.paid),", helpers)
+        self.assertIn("seller_split: {", helpers)
+
+        scss = self._asset("receipt_proposal_action.scss")
+        self.assertIn("\n  .rp-cust-paid {", scss)
 
     def test_a_circuit_without_values_keeps_only_its_header(self):
         """RED/GREEN: no voucher applied, no coverage bar and no empty notice.

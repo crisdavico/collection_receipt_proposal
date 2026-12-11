@@ -393,6 +393,28 @@ function sanitizeCircuit(raw) {
   };
 }
 
+/* Lo que el cliente pagó según el vendedor contra lo que el tablero le
+   asigna. El servidor decide el tono con `compare_amounts` de la moneda; acá
+   sólo se acepta uno de los dos que existen, así un payload raro nunca pinta
+   una advertencia que no corresponde. */
+function sanitizePaid(raw) {
+  const paid = raw || {};
+  return {
+    amount: splitAmount(paid.amount),
+    assigned: splitAmount(paid.assigned),
+    gap: splitAmount(paid.gap),
+    tone: paid.tone === "over" || paid.tone === "under" ? paid.tone : "",
+  };
+}
+
+/* El reparto del vendedor por circuito, tomado al Confirmar. `null` cuando
+   la planilla no lo tiene (confirmada antes de que existiera): no es cero. */
+function sanitizeOptionalAmount(value) {
+  return value === null || value === undefined || value === false
+    ? null
+    : splitAmount(value);
+}
+
 function sanitizeText(value) {
   return value === false || value === null || value === undefined ? "" : String(value);
 }
@@ -446,6 +468,11 @@ export function sanitizeBoardPayload(raw) {
       closed_by: sanitizeText(column.closed_by),
       closed_date: sanitizeText(column.closed_date),
       status: sanitizeText(column.status) || "sin_iniciar",
+      paid: sanitizePaid(column.paid),
+      seller_split: {
+        invoice: sanitizeOptionalAmount((column.seller_split || {}).invoice),
+        quotation: sanitizeOptionalAmount((column.seller_split || {}).quotation),
+      },
       circuits: {
         invoice: sanitizeCircuit((column.circuits || {}).invoice),
         quotation: sanitizeCircuit((column.circuits || {}).quotation),

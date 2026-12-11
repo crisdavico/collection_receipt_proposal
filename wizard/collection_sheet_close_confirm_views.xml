@@ -7,9 +7,21 @@
             <form string="Close Collection Sheet">
                 <field name="sheet_id" invisible="1" />
                 <field name="currency_id" invisible="1" />
-                <div class="alert alert-warning" role="alert">
+                <div
+          class="alert alert-warning"
+          role="alert"
+          invisible="not pool_count and not open_customer_count"
+        >
                     The receipt proposal board is not finished. Closing confirms
                     every customer allocation as it stands now.
+                </div>
+                <div
+          class="alert alert-warning"
+          role="alert"
+          invisible="not paid_gap_count"
+        >
+                    Some customers are assigned more or less money than the seller
+                    collected from them. Closing keeps the assignment as it is.
                 </div>
                 <group>
                     <group invisible="not pool_count">
@@ -22,6 +34,12 @@
                 </group>
                 <group invisible="not open_customer_count">
                     <field name="open_customer_names" nolabel="1" colspan="2" />
+                </group>
+                <group invisible="not paid_gap_count">
+                    <field name="paid_gap_count" />
+                </group>
+                <group invisible="not paid_gap_count">
+                    <field name="paid_gap_lines" nolabel="1" colspan="2" />
                 </group>
                 <footer>
                     <button

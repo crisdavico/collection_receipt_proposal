@@ -321,6 +321,18 @@
                     <t t-out="column.partner_name" />
                     <small t-out="column.partner_vat" />
                 </div>
+                <div
+          t-attf-class="rp-cust-paid {{ column.paid.tone }}"
+          t-att-title="paidTitle(column)"
+        >
+                    <em>Pagó (vendedor)</em>
+                    <b t-out="fmt(column.paid.amount)" />
+                    <span
+            t-if="column.paid.tone"
+            class="rp-cust-gap"
+            t-out="paidGapLabel(column)"
+          />
+                </div>
                 <button
           class="icon-btn detail-btn"
           type="button"
@@ -363,6 +375,15 @@
         />
                 <t t-if="hasCircuit(column, kind)">
                     <div class="rp-circ-nums">
+                        <span
+              t-att-title="'Lo que el vendedor puso en ' + circuits[kind].noun + ' al enviar la planilla'"
+            >
+                            <em>Vend.</em>
+                            <b
+                t-attf-class="num {{ column.seller_split[kind] ? '' : 'dim' }}"
+                t-out="sellerSplitLabel(column, kind)"
+              />
+                        </span>
                         <span>
                             <em>Cob.</em>
                             <b
@@ -1164,6 +1185,28 @@
                 <div t-else="" class="note">
                     <b>✓</b>
                     <span>Los dos circuitos quedan conciliados sin diferencias.</span>
+                </div>
+                <div t-if="state.modal.column.paid.tone" class="note warn">
+                    <b>!</b>
+                    <div>
+                        <b>
+                            No coincide con lo que pagó el cliente (no impide
+                            cerrar):
+                        </b>
+                        <dl class="kv">
+                            <dt>Pagó (vendedor)</dt>
+                            <dd t-out="fmt(state.modal.column.paid.amount)" />
+                            <dt>Asignado</dt>
+                            <dd t-out="fmt(state.modal.column.paid.assigned)" />
+                            <dt
+                t-out="state.modal.column.paid.tone === 'over' ? 'De más' : 'De menos'"
+              />
+                            <dd
+                class="neg"
+                t-out="fmt(paidGapAmount(state.modal.column))"
+              />
+                        </dl>
+                    </div>
                 </div>
                 <div class="section-title">
                     Observación

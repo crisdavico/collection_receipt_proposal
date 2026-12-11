@@ -21,6 +21,16 @@ PROPOSAL_CLOSE_FIELDS = frozenset(
         "proposal_closed_date",
     }
 )
+# The seller's per-circuit split, taken once per Confirm. Only Confirm writes
+# it, inside this privileged scope, so the board can never move the reference.
+PROPOSAL_SELLER_SPLIT_SCOPE = "collection_receipt_proposal_seller_split"
+PROPOSAL_SELLER_SPLIT_FIELDS = frozenset(
+    {
+        "proposal_seller_split",
+        "proposal_seller_invoice",
+        "proposal_seller_quotation",
+    }
+)
 
 
 class CollectionAllocation(models.Model):
@@ -36,6 +46,26 @@ class CollectionAllocation(models.Model):
         ondelete="restrict",
     )
     proposal_closed_date = fields.Datetime(readonly=True, copy=False)
+
+    proposal_seller_split = fields.Boolean(
+        string="Seller Split Recorded",
+        readonly=True,
+        copy=False,
+        help="Set when Confirm recorded how the seller split this customer's "
+        "money between invoices and quotations.",
+    )
+    proposal_seller_invoice = fields.Monetary(
+        string="Seller Amount to Invoices",
+        currency_field="currency_id",
+        readonly=True,
+        copy=False,
+    )
+    proposal_seller_quotation = fields.Monetary(
+        string="Seller Amount to Quotations",
+        currency_field="currency_id",
+        readonly=True,
+        copy=False,
+    )
 
     proposal_collected_invoice = fields.Monetary(
         compute="_compute_proposal_figures",
@@ -96,6 +126,12 @@ class CollectionAllocation(models.Model):
             vals.get(name) for vals in vals_list for name in PROPOSAL_CLOSE_FIELDS
         ):
             raise self._proposal_close_fields_error()
+        if not is_privileged(PROPOSAL_SELLER_SPLIT_SCOPE) and any(
+            vals.get(name)
+            for vals in vals_list
+            for name in PROPOSAL_SELLER_SPLIT_FIELDS
+        ):
+            raise self._proposal_seller_split_fields_error()
         return super().create(vals_list)
 
     def write(self, vals):
@@ -103,7 +139,18 @@ class CollectionAllocation(models.Model):
             PROPOSAL_CLOSE_SCOPE
         ):
             raise self._proposal_close_fields_error()
+        if PROPOSAL_SELLER_SPLIT_FIELDS & set(vals) and not is_privileged(
+            PROPOSAL_SELLER_SPLIT_SCOPE
+        ):
+            raise self._proposal_seller_split_fields_error()
         return super().write(vals)
+
+    @api.model
+    @api.private
+    def _proposal_seller_split_fields_error(self):
+        return UserError(
+            _("The seller's split is recorded only when the sheet is confirmed.")
+        )
 
     @api.model
     @api.private
@@ -413,6 +460,78 @@ class CollectionAllocation(models.Model):
         return True
 
     # ------------------------------------------------------------------
+    # What the customer paid, per the seller (warn only)
+    # ------------------------------------------------------------------
+
+    @api.private
+    def _proposal_paid_amount(self):
+        """What the seller says this customer paid on this sheet.
+
+        The customer's own vouchers -- the board never rewrites a voucher's
+        `partner_id` -- at the amount the seller confirmed. `amount` is only the
+        fallback, so a correction made after the seller submitted never moves
+        the reference it is checked against.
+        """
+        self.ensure_one()
+        vouchers = self.sheet_id.voucher_ids.filtered(
+            lambda voucher: voucher.partner_id == self.partner_id
+        )
+        return sum(
+            (voucher.seller_amount or voucher.amount or 0.0) for voucher in vouchers
+        )
+
+    @api.private
+    def _proposal_paid_figures(self):
+        """Paid by the customer against everything the board assigns them.
+
+        Assigned is every receipt value on both circuits, whichever voucher it
+        comes from: a `seller_deposit` replacing the customer's cash still
+        stands for money that customer paid. `tone` is `over` / `under` when the
+        two differ at the currency's precision, and empty otherwise.
+        """
+        self.ensure_one()
+        currency = self.currency_id
+        paid = self._proposal_paid_amount()
+        assigned = sum(self._proposal_budget(kind) for kind in DOCUMENT_KINDS)
+        if currency:
+            paid = currency.round(paid)
+            assigned = currency.round(assigned)
+        gap = assigned - paid
+        if currency:
+            gap = currency.round(gap)
+        compared = self._proposal_compare(currency, assigned, paid)
+        tone = "over" if compared > 0 else "under" if compared < 0 else ""
+        return {"paid": paid, "assigned": assigned, "gap": gap, "tone": tone}
+
+    @api.private
+    def _proposal_take_seller_split(self):
+        """Record each circuit's money as the seller left it, at Confirm."""
+        for allocation in self:
+            with privileged(PROPOSAL_SELLER_SPLIT_SCOPE):
+                allocation.write(
+                    {
+                        "proposal_seller_split": True,
+                        "proposal_seller_invoice": allocation._proposal_budget(
+                            "invoice"
+                        ),
+                        "proposal_seller_quotation": allocation._proposal_budget(
+                            "quotation"
+                        ),
+                    }
+                )
+
+    @api.private
+    def _proposal_seller_split_payload(self):
+        """The seller's split per circuit; `None` when Confirm never took it."""
+        self.ensure_one()
+        return {
+            kind: (
+                self[f"proposal_seller_{kind}"] if self.proposal_seller_split else None
+            )
+            for kind in DOCUMENT_KINDS
+        }
+
+    # ------------------------------------------------------------------
     # Board payload
     # ------------------------------------------------------------------
 
@@ -428,6 +547,7 @@ class CollectionAllocation(models.Model):
             receipt = self._proposal_receipt(kind)
             for value in receipt.value_ids:
                 cards.append(value._proposal_card_payload(split_parts))
+        paid = self._proposal_paid_figures()
         return {
             "allocation_id": self.id,
             "partner_id": self.partner_id.id,
@@ -440,6 +560,13 @@ class CollectionAllocation(models.Model):
             and str(self.proposal_closed_date)
             or "",
             "status": self.proposal_status,
+            "paid": {
+                "amount": paid["paid"],
+                "assigned": paid["assigned"],
+                "gap": paid["gap"],
+                "tone": paid["tone"],
+            },
+            "seller_split": self._proposal_seller_split_payload(),
             "circuits": {
                 kind: self._proposal_kind_figures(kind, lines=lines_by_kind[kind])
                 for kind in DOCUMENT_KINDS

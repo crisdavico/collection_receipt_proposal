@@ -457,6 +457,24 @@ Ground truth order: source under this directory → `../collection/AGENTS.md` �
   open customers; **Close Anyway** / **Back to the Sheet**). A finished board closes
   directly. It is a UX step, not a guard: raw state writes, scripts and other modules
   close exactly as core does.
+- **What the customer paid is a warning, never a gate.** "Paid" is the live sum of
+  `seller_amount` (fallback `amount`) over the customer's own vouchers on the sheet
+  (`voucher.partner_id`, which the board never rewrites); "assigned" is every receipt
+  value on both of the customer's circuits, whatever voucher it comes from
+  (`seller_deposit` included). `_proposal_paid_figures` compares them with the
+  currency's `compare_amounts` and returns `tone` `over` / `under` / empty. The customer
+  header always shows `Pagó (vendedor)` and a gap pill only when there is a tone; the
+  per-customer close dialog states the gap but the note rule still reads circuit
+  differences only; the Close confirmation lists every customer with a gap, and a gap
+  alone opens it. No tolerance setting, no chatter, nothing blocks.
+- **The seller's split is a Confirm snapshot.** `action_confirm` records each circuit's
+  `total_values` on the allocation (`proposal_seller_invoice` / `_quotation`, with
+  `proposal_seller_split` set) so the board's own moves can never move the reference.
+  The fields are writable only inside `collection_receipt_proposal_seller_split`, are
+  `copy=False`, and are re-taken on every Confirm. An allocation without the flag (a
+  sheet confirmed before the snapshot existed) shows `—`, never `0`: no backfill, since
+  the values on such a board may already be administration's, not the seller's. The
+  circuit's `Vend.` figure is informational only; it takes no warning tone.
 - **The Asignaciones workbook writes text as text.** It is created with `collection`'s
   `WORKBOOK_OPTIONS` (`strings_to_formulas` and `strings_to_urls` off); intentional
   formulas go through `write_formula`. Its membrete follows the Planilla: report name
@@ -510,6 +528,7 @@ invoke test -m collection --mode=update
 | `tests/test_receipt_proposal_split_close.py`   | a board that splits money across customers closes and prints per-share                                                                                      |
 | `tests/test_receipt_proposal_amount_parser.py` | runs `tests/amount_parser_test.js` in Node                                                                                                                  |
 | `tests/test_receipt_proposal_ui.py`            | static-text assertions on the JS/SCSS/XML; inherited form arch                                                                                              |
+| `tests/test_receipt_proposal_paid.py`          | paid vs assigned per customer, both directions; seller split snapshot at Confirm; gap never needs a note; gap opens Close confirmation                      |
 
 `tests/common.py` replicates `collection`'s receipt fixtures rather than subclassing
 `TestCollectionReceipt` — subclassing would re-run that whole suite. It also carries
