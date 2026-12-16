@@ -5,10 +5,10 @@ import math
 
 from odoo import api, models
 from odoo.exceptions import UserError
-from odoo.tools import SQL
+from odoo.tools import SQL, format_amount
 from odoo.tools.translate import _
 
-from odoo.addons.collection.models.collection_common import privileged
+from odoo.addons.collection.models.collection_common import bullet_list, privileged
 
 from .collection_allocation import DOCUMENT_KINDS, PROPOSAL_CLOSE_SCOPE
 
@@ -63,7 +63,10 @@ class CollectionSheet(models.Model):
     @api.model
     @api.private
     def _proposal_sheet_error(self):
-        return _("A valid collection sheet is required for the receipt proposal board.")
+        return _(
+            "The board could not find the collection sheet.\n\n"
+            "Open the board again from the sheet."
+        )
 
     @api.private
     def _proposal_ensure_board_state(self):
@@ -77,8 +80,10 @@ class CollectionSheet(models.Model):
         if self.state != _PROPOSAL_STATE:
             raise UserError(
                 _(
-                    "The receipt proposal board is only available on collection "
-                    "sheets in proposal."
+                    "The board is only available while the collection sheet is "
+                    "in Proposal.\n\n"
+                    "If the sheet is submitted, confirm it first. If it is "
+                    "already closed, use the Reset to Open button."
                 )
             )
 
@@ -87,27 +92,57 @@ class CollectionSheet(models.Model):
         self.ensure_one()
         if not allocation_id:
             if required:
-                raise UserError(_("A valid customer column is required."))
+                raise UserError(
+                    _(
+                        "This customer is no longer on the board; someone else may "
+                        "have changed it.\n\n"
+                        "Reload the board and try again."
+                    )
+                )
             return self.env["collection.allocation"]
         if (
             isinstance(allocation_id, bool)
             or not isinstance(allocation_id, int)
             or allocation_id <= 0
         ):
-            raise UserError(_("A valid customer column is required."))
+            raise UserError(
+                _(
+                    "This customer is no longer on the board; someone else may "
+                    "have changed it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         allocation = self.env["collection.allocation"].browse(allocation_id)
         if not allocation.exists() or allocation.sheet_id != self:
-            raise UserError(_("A valid customer column is required."))
+            raise UserError(
+                _(
+                    "This customer is no longer on the board; someone else may "
+                    "have changed it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         return allocation
 
     @api.private
     def _proposal_value(self, value_id):
         self.ensure_one()
         if isinstance(value_id, bool) or not isinstance(value_id, int) or value_id <= 0:
-            raise UserError(_("A valid board card is required."))
+            raise UserError(
+                _(
+                    "This card is no longer on the board; someone else may have "
+                    "moved it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         value = self.env["collection.receipt.value"].browse(value_id)
         if not value.exists() or value.receipt_id.sheet_id != self:
-            raise UserError(_("A valid board card is required."))
+            raise UserError(
+                _(
+                    "This card is no longer on the board; someone else may have "
+                    "moved it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         return value
 
     @api.private
@@ -118,17 +153,31 @@ class CollectionSheet(models.Model):
             or not isinstance(voucher_id, int)
             or voucher_id <= 0
         ):
-            raise UserError(_("A valid payment voucher is required."))
+            raise UserError(
+                _(
+                    "This payment voucher is no longer on the sheet; someone "
+                    "else may have removed it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         voucher = self.env["collection.voucher"].browse(voucher_id)
         if not voucher.exists() or voucher.sheet_id != self:
-            raise UserError(_("A valid payment voucher is required."))
+            raise UserError(
+                _(
+                    "This payment voucher is no longer on the sheet; someone "
+                    "else may have removed it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         return voucher
 
     @api.model
     @api.private
     def _proposal_kind(self, document_kind):
         if document_kind not in DOCUMENT_KINDS:
-            raise UserError(_("A valid circuit is required."))
+            raise UserError(
+                _("The money needs a circuit.\n\nChoose invoices or quotations.")
+            )
         return document_kind
 
     @api.private
@@ -149,9 +198,13 @@ class CollectionSheet(models.Model):
         try:
             value = float(amount)
         except (TypeError, ValueError) as error:
-            raise UserError(_("A valid amount is required.")) from error
+            raise UserError(
+                _("The amount is not a valid number.\n\nEnter it with digits only.")
+            ) from error
         if math.isnan(value) or math.isinf(value):
-            raise UserError(_("A valid amount is required."))
+            raise UserError(
+                _("The amount is not a valid number.\n\nEnter it with digits only.")
+            )
         return currency.round(value)
 
     @api.private
@@ -160,12 +213,19 @@ class CollectionSheet(models.Model):
         currency = self._proposal_currency()
         value = self._proposal_parse_amount(amount, currency)
         if currency.compare_amounts(value, 0.0) <= 0:
-            raise UserError(_("The amount must be greater than zero."))
+            raise UserError(
+                _(
+                    "The amount to move must be greater than zero.\n\n"
+                    "Enter how much money to move."
+                )
+            )
         if currency.compare_amounts(value, maximum) > 0:
             raise UserError(
                 _(
-                    "The amount cannot exceed %(maximum)s.",
-                    maximum=currency.round(maximum),
+                    "The amount is higher than the money available to move: "
+                    "%(maximum)s.\n\n"
+                    "Enter that amount or less.",
+                    maximum=format_amount(self.env, maximum, currency),
                 )
             )
         return value
@@ -174,7 +234,13 @@ class CollectionSheet(models.Model):
     def _proposal_ensure_column_open(self, allocation):
         self.ensure_one()
         if allocation and allocation.proposal_closed:
-            raise UserError(_("This customer is closed on the board. Reopen it first."))
+            raise UserError(
+                _(
+                    "This customer is closed on the board, so its money cannot "
+                    "be changed.\n\n"
+                    "Reopen the customer first."
+                )
+            )
 
     @api.private
     def _proposal_ensure_retention_stays(self, voucher, target):
@@ -191,15 +257,17 @@ class CollectionSheet(models.Model):
         if not target:
             raise UserError(
                 _(
-                    "A retention certificate stays with its customer: it cannot "
-                    "return to the unassigned pool."
+                    "A retention certificate cannot return to the unassigned "
+                    "pool because it is tax withheld by its own customer.\n\n"
+                    "Move it only between that customer's circuits."
                 )
             )
         if target.partner_id != voucher.partner_id:
             raise UserError(
                 _(
-                    "A retention certificate can only move between the circuits "
-                    "of its own customer, %(customer)s.",
+                    "This retention certificate cannot go to another customer "
+                    "because %(customer)s withheld that tax.\n\n"
+                    "Move it only between that customer's circuits.",
                     customer=voucher.partner_id._collection_display_name(),
                 )
             )
@@ -569,7 +637,11 @@ class CollectionSheet(models.Model):
             source_kind = False
             if currency.compare_amounts(maximum, 0.0) <= 0:
                 raise UserError(
-                    _("This payment voucher has no unassigned amount left.")
+                    _(
+                        "This payment voucher has no unassigned amount left because "
+                        "all its money is already on customers.\n\n"
+                        "Take money back from a customer first."
+                    )
                 )
         target = self._proposal_allocation(to_allocation_id, required=False)
         if target:
@@ -577,11 +649,19 @@ class CollectionSheet(models.Model):
             kind = self._proposal_kind(document_kind)
         else:
             if not source_value:
-                raise UserError(_("A valid customer column is required."))
+                raise UserError(
+                    _(
+                        "This customer is no longer on the board; someone else may "
+                        "have changed it.\n\n"
+                        "Reload the board and try again."
+                    )
+                )
             kind = False
         self._proposal_ensure_retention_stays(voucher, target)
         if target and source_allocation == target and source_kind == kind:
-            raise UserError(_("This card is already in that circuit."))
+            raise UserError(
+                _("This card is already in that circuit, so nothing was moved.")
+            )
         moved = (
             currency.round(maximum) if unify else self._proposal_amount(amount, maximum)
         )
@@ -721,7 +801,9 @@ class CollectionSheet(models.Model):
         kind = self._proposal_kind(document_kind)
         source_kind = value.receipt_id.document_kind
         if kind == source_kind:
-            raise UserError(_("This card is already in that circuit."))
+            raise UserError(
+                _("This card is already in that circuit, so nothing was moved.")
+            )
         amount = value.amount or 0.0
         return {
             "value": value,
@@ -757,10 +839,22 @@ class CollectionSheet(models.Model):
         voucher = self._proposal_voucher(voucher_id)
         values = voucher.proposal_value_ids
         if len(values) < 2:
-            raise UserError(_("This payment voucher is not split."))
+            raise UserError(
+                _(
+                    "This payment voucher is not split, so there is nothing to "
+                    "undo.\n\n"
+                    "Reload the board to see the latest changes."
+                )
+            )
         keep = self._proposal_value(keep_value_id)
         if keep not in values:
-            raise UserError(_("A valid board card is required."))
+            raise UserError(
+                _(
+                    "This card is no longer on the board; someone else may have "
+                    "moved it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         self._proposal_ensure_retention_stays(voucher, keep.receipt_id.allocation_id)
         deltas = {}
         for value in values:
@@ -814,27 +908,59 @@ class CollectionSheet(models.Model):
         for item in lines or []:
             line_id = (item or {}).get("line_id")
             if line_id not in by_id:
-                raise UserError(_("A valid document is required."))
+                raise UserError(
+                    _(
+                        "This document is no longer in the circuit; someone else may "
+                        "have changed it.\n\n"
+                        "Reload the board and try again."
+                    )
+                )
             line = by_id[line_id]
             value = sheet._proposal_parse_amount(
                 (item or {}).get("amount") or 0.0, currency
             )
             if currency.compare_amounts(value, 0.0) < 0:
-                raise UserError(_("Applied amounts cannot be negative."))
+                raise UserError(
+                    _(
+                        "Applied amounts cannot be negative.\n\n"
+                        "Enter zero to apply nothing to a document."
+                    )
+                )
             if currency.compare_amounts(value, line.invoice_balance or 0.0) > 0:
                 raise UserError(
-                    _("A document cannot be applied above its outstanding balance.")
+                    _(
+                        "Document %(document)s cannot take %(applied)s because only "
+                        "%(balance)s is outstanding.\n\n"
+                        "Apply that balance or less.",
+                        document=line._invoice_label(),
+                        applied=format_amount(self.env, value, currency),
+                        balance=format_amount(
+                            self.env, line.invoice_balance or 0.0, currency
+                        ),
+                    )
                 )
             requested[line_id] = value
         if not requested:
-            raise UserError(_("A valid document is required."))
+            raise UserError(
+                _(
+                    "This document is no longer in the circuit; someone else may "
+                    "have changed it.\n\n"
+                    "Reload the board and try again."
+                )
+            )
         after = sum(
             requested.get(line.id, line.amount_applied or 0.0) for line in circuit_lines
         )
         budget = allocation._proposal_budget(kind)
         if currency.compare_amounts(after, budget) > 0:
             raise UserError(
-                _("The circuit cannot apply more than its collected amount.")
+                _(
+                    "The documents apply %(applied)s, but this circuit only has "
+                    "%(collected)s collected.\n\n"
+                    "Lower the applied amounts, or move more money to the circuit.",
+                    applied=format_amount(self.env, after, currency),
+                    collected=format_amount(self.env, budget, currency),
+                )
             )
         # Falling documents first: the end state fits the budget, and core
         # refuses an intermediate write that raises the circuit past it.
@@ -890,8 +1016,10 @@ class CollectionSheet(models.Model):
         if closed:
             raise UserError(
                 _(
-                    "Reopen these customers before resetting the board: %(names)s",
-                    names=", ".join(sorted(closed)),
+                    "The board cannot be reset because these customers are "
+                    "closed:\n%(names)s\n\n"
+                    "Reopen them first.",
+                    names=bullet_list(sorted(closed)),
                 )
             )
         return {
@@ -911,8 +1039,8 @@ class CollectionSheet(models.Model):
         if not values:
             raise UserError(
                 _(
-                    "Every payment voucher that can be returned is already in "
-                    "the unassigned pool."
+                    "There is nothing to reset because every payment voucher "
+                    "that can be returned is already unassigned."
                 )
             )
         vouchers = plan["vouchers"]

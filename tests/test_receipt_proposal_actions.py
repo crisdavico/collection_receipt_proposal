@@ -482,7 +482,7 @@ class TestReceiptProposalActions(ReceiptProposalCommon, TransactionCase):
         self._assign(self.allocation_a, self.voucher_a, 100.0)
         with self.assertRaises(UserError) as err:
             self.voucher_a.allocation_id = self.allocation_b
-        self.assertIn("must match the allocation customer", str(err.exception))
+        self.assertIn("its allocation have different customers", str(err.exception))
         self.assertEqual(self.voucher_a.allocation_id, self.allocation_a)
 
     def test_recompute_is_a_no_op_when_fifo_already_matches(self):

@@ -507,13 +507,18 @@ class CollectionSheet(models.Model):
         if self.state not in ASSIGNMENT_STATES:
             raise UserError(
                 _(
-                    "The receipt assignment report is only available on collection "
-                    "sheets in proposal or closed."
+                    "The assignment report is only available once the collection "
+                    "sheet is confirmed.\n\n"
+                    "Confirm the sheet first."
                 )
             )
         if len(self.allocation_ids.currency_id) > 1:
             raise UserError(
-                _("The receipt assignment report does not support mixed currencies.")
+                _(
+                    "The report cannot be generated because this sheet has "
+                    "allocations in different currencies.\n\n"
+                    "Keep a single currency on each sheet."
+                )
             )
 
     @api.model
