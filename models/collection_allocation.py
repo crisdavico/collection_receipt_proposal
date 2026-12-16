@@ -149,7 +149,10 @@ class CollectionAllocation(models.Model):
     @api.private
     def _proposal_seller_split_fields_error(self):
         return UserError(
-            _("The seller's split is recorded only when the sheet is confirmed.")
+            _(
+                "The seller's split cannot be edited because it is recorded "
+                "when the sheet is confirmed."
+            )
         )
 
     @api.model
@@ -157,8 +160,9 @@ class CollectionAllocation(models.Model):
     def _proposal_close_fields_error(self):
         return UserError(
             _(
-                "Customers can only be closed or reopened from the receipt "
-                "proposal board."
+                "A customer cannot be closed or reopened by editing the "
+                "allocation.\n\n"
+                "Use the Receipt Proposal board of its collection sheet."
             )
         )
 
@@ -429,10 +433,22 @@ class CollectionAllocation(models.Model):
         self.ensure_one()
         self.sheet_id._proposal_ensure_board_state()
         if self.proposal_closed:
-            raise UserError(_("This customer is already closed on the board."))
+            raise UserError(
+                _(
+                    "This customer is already closed; someone else may have "
+                    "closed it.\n\n"
+                    "Reload the board to see the latest changes."
+                )
+            )
         note = (note or "").strip()
         if self._proposal_has_differences() and not note:
-            raise UserError(_("Closing a customer with differences requires a note."))
+            raise UserError(
+                _(
+                    "This customer has differences, so a note must explain "
+                    "them.\n\n"
+                    "Write the note and close the customer again."
+                )
+            )
         with privileged(PROPOSAL_CLOSE_SCOPE):
             self.write(
                 {
@@ -448,7 +464,13 @@ class CollectionAllocation(models.Model):
         self.ensure_one()
         self.sheet_id._proposal_ensure_board_state()
         if not self.proposal_closed:
-            raise UserError(_("This customer is not closed on the board."))
+            raise UserError(
+                _(
+                    "This customer is already open; someone else may have "
+                    "reopened it.\n\n"
+                    "Reload the board to see the latest changes."
+                )
+            )
         with privileged(PROPOSAL_CLOSE_SCOPE):
             self.write(
                 {
@@ -596,5 +618,9 @@ class CollectionAllocation(models.Model):
             for voucher in allocation.voucher_ids:
                 if not voucher._proposal_allocation_owner_ok(allocation):
                     raise ValidationError(
-                        _("Allocation vouchers must share the allocation customer.")
+                        _(
+                            "The allocation has vouchers of another customer.\n\n"
+                            "Remove those vouchers from the allocation, or correct "
+                            "their customer."
+                        )
                     )

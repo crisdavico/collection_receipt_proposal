@@ -50,7 +50,11 @@ class CollectionVoucher(models.Model):
             allocation = voucher.allocation_id
             if allocation and not voucher._proposal_allocation_owner_ok(allocation):
                 raise UserError(
-                    _("Voucher customer must match the allocation customer.")
+                    _(
+                        "The voucher and its allocation have different customers.\n\n"
+                        "Use the same customer on both, or remove the voucher from "
+                        "the allocation."
+                    )
                 )
 
     @api.private

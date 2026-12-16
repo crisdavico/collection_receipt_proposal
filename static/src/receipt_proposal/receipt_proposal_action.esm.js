@@ -233,8 +233,10 @@ export class ReceiptProposalAction extends Component {
     this.state.loading = true;
     if (!sheetId) {
       this.notification.add(
-        _t("Se requiere una planilla de cobranza válida para el tablero."),
-        {type: "danger"}
+        _t(
+          "El tablero no encontró la planilla de cobranza.\n\nAbra el tablero nuevamente desde la planilla."
+        ),
+        {type: "danger", className: "o_collection_multiline_notification"}
       );
       this.state.board = null;
       this.state.loading = false;
@@ -301,7 +303,10 @@ export class ReceiptProposalAction extends Component {
   }
 
   notifyError(error) {
-    this.notification.add(rpcErrorMessage(error), {type: "danger"});
+    this.notification.add(rpcErrorMessage(error), {
+      type: "danger",
+      className: "o_collection_multiline_notification",
+    });
   }
 
   // ----------------------------------------------------------------

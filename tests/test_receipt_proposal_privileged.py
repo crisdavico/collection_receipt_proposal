@@ -12,7 +12,9 @@ from odoo.tests import TransactionCase
 from .common import ReceiptProposalCommon
 
 _CLOSE_GUARD_MESSAGE = (
-    "Customers can only be closed or reopened from the receipt proposal board."
+    "A customer cannot be closed or reopened by editing the "
+    "allocation.\n\n"
+    "Use the Receipt Proposal board of its collection sheet."
 )
 _CLOSE_FIELD_WRITES = (
     {"proposal_closed": True},

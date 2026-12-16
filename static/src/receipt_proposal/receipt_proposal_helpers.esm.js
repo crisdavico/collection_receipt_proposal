@@ -569,5 +569,7 @@ export function rpcErrorMessage(error) {
   if (error && error.message) {
     return error.message;
   }
-  return _t("No se pudo completar la operación del tablero.");
+  return _t(
+    "No se pudo completar la operación del tablero.\n\nRecargue el tablero e intente nuevamente."
+  );
 }

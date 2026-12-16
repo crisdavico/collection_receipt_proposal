@@ -42,9 +42,15 @@ msgstr ""
 
 #. module: collection_receipt_proposal
 #. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A document cannot be applied above its outstanding balance."
-msgstr "Un documento no puede imputarse por encima de su saldo pendiente."
+#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
+msgid ""
+"A customer cannot be closed or reopened by editing the allocation.\n"
+"\n"
+"Use the Receipt Proposal board of its collection sheet."
+msgstr ""
+"Un cliente no puede cerrarse ni reabrirse editando la asignación.\n"
+"\n"
+"Use el tablero Propuesta de recibos de su planilla de cobranza."
 
 #. module: collection_receipt_proposal
 #. odoo-javascript
@@ -56,79 +62,25 @@ msgstr ""
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
 msgid ""
-"A retention certificate can only move between the circuits of its own "
-"customer, %(customer)s."
+"A retention certificate cannot return to the unassigned pool because it is tax withheld by its own customer.\n"
+"\n"
+"Move it only between that customer's circuits."
 msgstr ""
-"Un certificado de retención solo puede moverse entre los circuitos de su "
-"propio cliente, %(customer)s."
+"Un certificado de retención no puede volver a Sin asignar porque es un impuesto retenido por su propio cliente.\n"
+"\n"
+"Muévalo solo entre los circuitos de ese cliente."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
 msgid ""
-"A retention certificate stays with its customer: it cannot return to the "
-"unassigned pool."
+"Applied amounts cannot be negative.\n"
+"\n"
+"Enter zero to apply nothing to a document."
 msgstr ""
-"Un certificado de retención permanece con su cliente: no puede volver a Sin "
-"asignar."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid amount is required."
-msgstr "Se requiere un importe válido."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid board card is required."
-msgstr "Se requiere una tarjeta válida del tablero."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid circuit is required."
-msgstr "Se requiere un circuito válido."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid collection sheet is required for the receipt proposal board."
-msgstr ""
-"Se requiere una planilla de cobranza válida para el tablero de propuesta de "
-"recibos."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid customer column is required."
-msgstr "Se requiere una columna de cliente válida."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid document is required."
-msgstr "Se requiere un documento válido."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "A valid payment voucher is required."
-msgstr "Se requiere un comprobante de pago válido."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
-msgid "Allocation vouchers must share the allocation customer."
-msgstr ""
-"Los comprobantes de la asignación deben compartir el cliente de la "
-"asignación."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "Applied amounts cannot be negative."
-msgstr "Los importes imputados no pueden ser negativos."
+"Los importes imputados no pueden ser negativos.\n"
+"\n"
+"Ingrese cero para no imputar nada a un documento."
 
 #. module: collection_receipt_proposal
 #. odoo-javascript
@@ -277,12 +229,6 @@ msgid "Closed By"
 msgstr "Cerrado por"
 
 #. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
-msgid "Closing a customer with differences requires a note."
-msgstr "Cerrar un cliente con diferencias requiere una observación."
-
-#. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Cob."
@@ -392,15 +338,6 @@ msgid "Customers Still Open"
 msgstr "Clientes aún abiertos"
 
 #. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
-msgid ""
-"Customers can only be closed or reopened from the receipt proposal board."
-msgstr ""
-"Los clientes solo pueden cerrarse o reabrirse desde el tablero de propuesta "
-"de recibos."
-
-#. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Deshacer división"
@@ -459,6 +396,18 @@ msgid "División deshecha."
 msgstr ""
 
 #. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"Document %(document)s cannot take %(applied)s because only %(balance)s is outstanding.\n"
+"\n"
+"Apply that balance or less."
+msgstr ""
+"No se pueden imputar %(applied)s al documento %(document)s porque su saldo pendiente es %(balance)s.\n"
+"\n"
+"Impute ese saldo o menos."
+
+#. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid ""
@@ -488,6 +437,15 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
 msgid ""
+"El tablero no encontró la planilla de cobranza.\n"
+"\n"
+"Abra el tablero nuevamente desde la planilla."
+msgstr ""
+
+#. module: collection_receipt_proposal
+#. odoo-javascript
+#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
+msgid ""
 "El vendedor cobró %(paid)s a este cliente; el tablero le asigna "
 "%(assigned)s."
 msgstr ""
@@ -497,16 +455,6 @@ msgstr ""
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Emitida"
 msgstr ""
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid ""
-"Every payment voucher that can be returned is already in the unassigned "
-"pool."
-msgstr ""
-"Todos los comprobantes de pago que pueden devolverse ya están en Sin "
-"asignar."
 
 #. module: collection_receipt_proposal
 #: model_terms:ir.ui.view,arch_db:collection_receipt_proposal.view_collection_sheet_form_receipt_proposal
@@ -670,7 +618,10 @@ msgstr ""
 #. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_helpers.esm.js:0
-msgid "No se pudo completar la operación del tablero."
+msgid ""
+"No se pudo completar la operación del tablero.\n"
+"\n"
+"Recargue el tablero e intente nuevamente."
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -895,12 +846,6 @@ msgid "Reconciled"
 msgstr "Conciliado"
 
 #. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "Reopen these customers before resetting the board: %(names)s"
-msgstr "Reabra estos clientes antes de restablecer el tablero: %(names)s"
-
-#. module: collection_receipt_proposal
 #. odoo-javascript
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Restablecer comprobantes"
@@ -957,12 +902,6 @@ msgid ""
 "Se pierde toda la distribución del tablero: cada circuito queda\n"
 "                        en cero y se borra la imputación de todos los documentos. Se\n"
 "                        puede rehacer asignando de nuevo."
-msgstr ""
-
-#. module: collection_receipt_proposal
-#. odoo-javascript
-#: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.esm.js:0
-msgid "Se requiere una planilla de cobranza válida para el tablero."
 msgstr ""
 
 #. module: collection_receipt_proposal
@@ -1060,37 +999,125 @@ msgstr ""
 
 #. module: collection_receipt_proposal
 #. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "The amount cannot exceed %(maximum)s."
-msgstr "El importe no puede superar %(maximum)s."
+#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
+msgid ""
+"The allocation has vouchers of another customer.\n"
+"\n"
+"Remove those vouchers from the allocation, or correct their customer."
+msgstr ""
+"La asignación tiene comprobantes de otro cliente.\n"
+"\n"
+"Quite esos comprobantes de la asignación o corrija su cliente."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "The amount must be greater than zero."
-msgstr "El importe debe ser mayor que cero."
+msgid ""
+"The amount is higher than the money available to move: %(maximum)s.\n"
+"\n"
+"Enter that amount or less."
+msgstr ""
+"El importe es mayor que el dinero disponible para mover: %(maximum)s.\n"
+"\n"
+"Ingrese ese importe o uno menor."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "The circuit cannot apply more than its collected amount."
-msgstr "El circuito no puede imputar más que su importe cobrado."
+msgid ""
+"The amount is not a valid number.\n"
+"\n"
+"Enter it with digits only."
+msgstr ""
+"El importe no es un número válido.\n"
+"\n"
+"Ingréselo solo con dígitos."
 
 #. module: collection_receipt_proposal
 #. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_assignment_report.py:0
-msgid "The receipt assignment report does not support mixed currencies."
-msgstr "El reporte de asignación de recibos no admite monedas mixtas."
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"The amount to move must be greater than zero.\n"
+"\n"
+"Enter how much money to move."
+msgstr ""
+"El importe a mover debe ser mayor que cero.\n"
+"\n"
+"Ingrese cuánto dinero desea mover."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_assignment_report.py:0
 msgid ""
-"The receipt assignment report is only available on collection sheets in "
-"proposal or closed."
+"The assignment report is only available once the collection sheet is confirmed.\n"
+"\n"
+"Confirm the sheet first."
 msgstr ""
-"El reporte de asignación de recibos solo está disponible en planillas de "
-"cobranza en propuesta o cerradas."
+"El reporte de asignaciones solo está disponible cuando la planilla de cobranza está confirmada.\n"
+"\n"
+"Primero confirme la planilla."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"The board cannot be reset because these customers are closed:\n"
+"%(names)s\n"
+"\n"
+"Reopen them first."
+msgstr ""
+"El tablero no puede restablecerse porque estos clientes están cerrados:\n"
+"%(names)s\n"
+"\n"
+"Primero reábralos."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"The board could not find the collection sheet.\n"
+"\n"
+"Open the board again from the sheet."
+msgstr ""
+"El tablero no encontró la planilla de cobranza.\n"
+"\n"
+"Abra el tablero nuevamente desde la planilla."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"The board is only available while the collection sheet is in Proposal.\n"
+"\n"
+"If the sheet is submitted, confirm it first. If it is already closed, use the Reset to Open button."
+msgstr ""
+"El tablero solo está disponible mientras la planilla de cobranza está en Propuesta.\n"
+"\n"
+"Si la planilla está rendida, confírmela primero. Si ya está cerrada, use el botón Restablecer a Abierta."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"The documents apply %(applied)s, but this circuit only has %(collected)s collected.\n"
+"\n"
+"Lower the applied amounts, or move more money to the circuit."
+msgstr ""
+"Los documentos imputan %(applied)s, pero este circuito solo tiene %(collected)s cobrados.\n"
+"\n"
+"Reduzca los importes imputados o mueva más dinero al circuito."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"The money needs a circuit.\n"
+"\n"
+"Choose invoices or quotations."
+msgstr ""
+"El dinero necesita un circuito.\n"
+"\n"
+"Elija facturas o presupuestos."
 
 #. module: collection_receipt_proposal
 #: model_terms:ir.ui.view,arch_db:collection_receipt_proposal.view_collection_sheet_close_confirm_form
@@ -1103,55 +1130,185 @@ msgstr ""
 
 #. module: collection_receipt_proposal
 #. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_assignment_report.py:0
+msgid ""
+"The report cannot be generated because this sheet has allocations in different currencies.\n"
+"\n"
+"Keep a single currency on each sheet."
+msgstr ""
+"El reporte no puede generarse porque esta planilla tiene asignaciones en monedas distintas.\n"
+"\n"
+"Use una sola moneda en cada planilla."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
+msgid ""
+"The seller's split cannot be edited because it is recorded when the sheet is"
+" confirmed."
+msgstr ""
+"El reparto del vendedor no puede editarse porque se registra al confirmar la"
+" planilla."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_voucher.py:0
+msgid ""
+"The voucher and its allocation have different customers.\n"
+"\n"
+"Use the same customer on both, or remove the voucher from the allocation."
+msgstr ""
+"El comprobante y su asignación tienen clientes distintos.\n"
+"\n"
+"Use el mismo cliente en ambos o quite el comprobante de la asignación."
+
+#. module: collection_receipt_proposal
+#. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
 msgid ""
-"The receipt proposal board is only available on collection sheets in "
-"proposal."
+"There is nothing to reset because every payment voucher that can be returned"
+" is already unassigned."
 msgstr ""
-"El tablero de propuesta de recibos solo está disponible en planillas de "
-"cobranza en propuesta."
+"No hay nada que restablecer porque todos los comprobantes de pago que pueden"
+" devolverse ya están sin asignar."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid "This card is already in that circuit, so nothing was moved."
+msgstr "Esta tarjeta ya está en ese circuito, por lo que no se movió nada."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"This card is no longer on the board; someone else may have moved it.\n"
+"\n"
+"Reload the board and try again."
+msgstr ""
+"Esta tarjeta ya no está en el tablero; es posible que otra persona la haya movido.\n"
+"\n"
+"Recargue el tablero e intente nuevamente."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
-msgid "The seller's split is recorded only when the sheet is confirmed."
-msgstr "El reparto del vendedor solo se registra al confirmar la planilla."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "This card is already in that circuit."
-msgstr "Esta tarjeta ya está en ese circuito."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
-msgid "This customer is already closed on the board."
-msgstr "Este cliente ya está cerrado en el tablero."
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "This customer is closed on the board. Reopen it first."
-msgstr "Este cliente está cerrado en el tablero. Primero reábralo."
+msgid ""
+"This customer has differences, so a note must explain them.\n"
+"\n"
+"Write the note and close the customer again."
+msgstr ""
+"Este cliente tiene diferencias, por lo que una nota debe explicarlas.\n"
+"\n"
+"Escriba la nota y vuelva a cerrar el cliente."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
-msgid "This customer is not closed on the board."
-msgstr "Este cliente no está cerrado en el tablero."
+msgid ""
+"This customer is already closed; someone else may have closed it.\n"
+"\n"
+"Reload the board to see the latest changes."
+msgstr ""
+"Este cliente ya está cerrado; es posible que otra persona lo haya cerrado.\n"
+"\n"
+"Recargue el tablero para ver los últimos cambios."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_allocation.py:0
+msgid ""
+"This customer is already open; someone else may have reopened it.\n"
+"\n"
+"Reload the board to see the latest changes."
+msgstr ""
+"Este cliente ya está abierto; es posible que otra persona lo haya reabierto.\n"
+"\n"
+"Recargue el tablero para ver los últimos cambios."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "This payment voucher has no unassigned amount left."
-msgstr "Este comprobante de pago ya no tiene importe sin asignar."
+msgid ""
+"This customer is closed on the board, so its money cannot be changed.\n"
+"\n"
+"Reopen the customer first."
+msgstr ""
+"Este cliente está cerrado en el tablero, por lo que su dinero no puede cambiarse.\n"
+"\n"
+"Primero reabra el cliente."
 
 #. module: collection_receipt_proposal
 #. odoo-python
 #: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
-msgid "This payment voucher is not split."
-msgstr "Este comprobante de pago no está dividido."
+msgid ""
+"This customer is no longer on the board; someone else may have changed it.\n"
+"\n"
+"Reload the board and try again."
+msgstr ""
+"Este cliente ya no está en el tablero; es posible que otra persona lo haya cambiado.\n"
+"\n"
+"Recargue el tablero e intente nuevamente."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"This document is no longer in the circuit; someone else may have changed it.\n"
+"\n"
+"Reload the board and try again."
+msgstr ""
+"Este documento ya no está en el circuito; es posible que otra persona lo haya cambiado.\n"
+"\n"
+"Recargue el tablero e intente nuevamente."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"This payment voucher has no unassigned amount left because all its money is already on customers.\n"
+"\n"
+"Take money back from a customer first."
+msgstr ""
+"Este comprobante de pago ya no tiene importe sin asignar porque todo su dinero ya está en clientes.\n"
+"\n"
+"Primero retire dinero de un cliente."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"This payment voucher is no longer on the sheet; someone else may have removed it.\n"
+"\n"
+"Reload the board and try again."
+msgstr ""
+"Este comprobante de pago ya no está en la planilla; es posible que otra persona lo haya quitado.\n"
+"\n"
+"Recargue el tablero e intente nuevamente."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"This payment voucher is not split, so there is nothing to undo.\n"
+"\n"
+"Reload the board to see the latest changes."
+msgstr ""
+"Este comprobante de pago no está dividido, por lo que no hay nada que deshacer.\n"
+"\n"
+"Recargue el tablero para ver los últimos cambios."
+
+#. module: collection_receipt_proposal
+#. odoo-python
+#: code:addons/collection_receipt_proposal/models/collection_sheet.py:0
+msgid ""
+"This retention certificate cannot go to another customer because %(customer)s withheld that tax.\n"
+"\n"
+"Move it only between that customer's circuits."
+msgstr ""
+"Este certificado de retención no puede pasar a otro cliente porque %(customer)s retuvo ese impuesto.\n"
+"\n"
+"Muévalo solo entre los circuitos de ese cliente."
 
 #. module: collection_receipt_proposal
 #. odoo-javascript
@@ -1248,13 +1405,6 @@ msgstr ""
 #: code:addons/collection_receipt_proposal/static/src/receipt_proposal/receipt_proposal_action.xml:0
 msgid "Ver detalle de este circuito"
 msgstr ""
-
-#. module: collection_receipt_proposal
-#. odoo-python
-#: code:addons/collection_receipt_proposal/models/collection_voucher.py:0
-msgid "Voucher customer must match the allocation customer."
-msgstr ""
-"El cliente del comprobante debe coincidir con el cliente de la asignación."
 
 #. module: collection_receipt_proposal
 #. odoo-javascript
